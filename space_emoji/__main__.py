@@ -1,4 +1,4 @@
-"""python -m space_emoji: production renderer, simulation, sound, calibration."""
+"""Emoji Merge production renderer, simulation, sound, and calibration CLI."""
 import argparse
 from dataclasses import asdict, replace
 import json
@@ -7,28 +7,31 @@ import shutil
 import sys
 
 from bouncing_ball.audio import synthesize
-from .config import SpaceConfig, ROOT
+from .config import ROOT, THEMES
 from .geometry import GlassGeometry
 from .simulation import SpaceSimulation
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Space Emoji Merge — 30-second H.264/AAC production export')
+    parser = argparse.ArgumentParser(description='Emoji Merge — 30-second H.264/AAC production export')
+    parser.add_argument('--theme', choices=THEMES, default='space')
     parser.add_argument('--background', type=Path, help='Original supplied glass PNG (no replacement)')
     parser.add_argument('--import-background', type=Path, help='Copy original PNG into project assets, then render')
-    parser.add_argument('--geometry', type=Path, default=SpaceConfig.geometry)
-    parser.add_argument('--output', type=Path, default=SpaceConfig.output)
-    parser.add_argument('--duration', type=float, default=30)
-    parser.add_argument('--seed', type=int, default=SpaceConfig.seed)
-    parser.add_argument('--width', type=int, default=1080)
-    parser.add_argument('--height', type=int, default=1920)
+    parser.add_argument('--geometry', type=Path)
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--duration', type=float)
+    parser.add_argument('--seed', type=int)
+    parser.add_argument('--width', type=int)
+    parser.add_argument('--height', type=int)
     parser.add_argument('--overwrite', action='store_true')
     parser.add_argument('--simulate-only', action='store_true')
     parser.add_argument('--audio-only', action='store_true', help='Full real-event simulation plus effects WAV; no video claim')
     parser.add_argument('--calibrate', type=Path, help='Write a separate geometry overlay PNG, not a production frame')
     args = parser.parse_args(argv)
-    cfg = SpaceConfig(duration=args.duration, seed=args.seed, output=args.output,
-                      geometry=args.geometry, width=args.width, height=args.height)
+    overrides = {key: getattr(args, key) for key in
+                 ('duration', 'seed', 'output', 'geometry', 'width', 'height')
+                 if getattr(args, key) is not None}
+    cfg = THEMES[args.theme](**overrides)
     if args.background:
         cfg = replace(cfg, background=args.background.resolve())
     cfg.validate()
@@ -53,7 +56,7 @@ def main(argv=None):
                   'background_available': cfg.background.is_file()}
         if args.audio_only:
             report['audio'] = synthesize(cfg, sim.events, cfg.output.with_suffix('.effects.wav'),
-                                        presentation_offset=1/cfg.fps)
+                                        presentation_offset=1/cfg.fps, profile=cfg.sound_profile)
         cfg.output.with_suffix('.simulation.json').write_text(json.dumps(report, indent=2)+'\n')
         cfg.output.with_suffix('.events.json').write_text(json.dumps([asdict(e) for e in sim.events], separators=(',', ':'))+'\n')
         print(json.dumps(report, indent=2))
@@ -66,5 +69,5 @@ if __name__ == '__main__':
     try:
         main()
     except (ValueError, RuntimeError, FileNotFoundError, FileExistsError) as error:
-        print(f'Space Emoji Merge: {error}', file=sys.stderr)
+        print(f'Emoji Merge: {error}', file=sys.stderr)
         sys.exit(1)

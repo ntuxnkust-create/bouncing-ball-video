@@ -1,4 +1,4 @@
-"""Space theme on the existing Chipmunk/contact/audio event architecture."""
+"""Shared Emoji simulation on the existing Chipmunk contact architecture."""
 from collections import Counter
 import math
 
@@ -11,6 +11,12 @@ from .geometry import GlassGeometry
 class SpaceSimulation(Simulation):
     def __init__(self, cfg):
         self.geometry = GlassGeometry(cfg.geometry)
+        self.feed_ceiling = min(cfg.max_feed_level, len(cfg.brands)-2)
+        self.inlet_left = self.geometry.points[0].x
+        self.inlet_right = self.geometry.points[-1].x
+        if any(brand.radius+5 > (self.inlet_right-self.inlet_left)/2
+               for brand in cfg.brands[:self.feed_ceiling+1]):
+            raise ValueError('A feed Emoji is too wide for the glass inlet')
         self.max_escape = 0.0
         self.deferred_merges = 0
         self.merge_pairs = []
@@ -105,19 +111,17 @@ class SpaceSimulation(Simulation):
 
     def _spawn(self):
         progress = self.time/self.cfg.duration
-        # Unlock feeds 1–5 gradually, never Galaxy/Rocket. Every Galaxy and Rocket
-        # is a real equal-level merge; all spawned sizes fit through the neck.
-        ceiling = min(4, int(progress*5.6))
+        # Unlock feed levels gradually. Higher levels require equal-level contact.
+        ceiling = min(self.feed_ceiling, int(progress*self.cfg.feed_unlock_rate))
         counts = Counter(b.level for b in self.balls.values())
-        weights = [.65**(ceiling-level) for level in range(ceiling+1)]
+        weights = [self.cfg.lower_level_weight**(ceiling-level) for level in range(ceiling+1)]
         level = self.rng.choices(list(range(ceiling+1)), weights)[0]
-        if progress > .45 and self.rng.random() < .52:
+        if progress > self.cfg.late_pairing_start and self.rng.random() < self.cfg.late_pairing_bias:
             waiting = [k for k in counts if k <= ceiling and counts[k] % 2]
             if waiting:
                 level = max(waiting)
         radius = self.cfg.brands[level].radius
-        left, right = self.geometry.points[0].x, self.geometry.points[-1].x
-        x = self.rng.uniform(left+radius+5, right-radius-5)
+        x = self.rng.uniform(self.inlet_left+radius+5, self.inlet_right-radius-5)
         pos = pymunk.Vec2d(x, -radius-6)
         if any((ball.body.position-pos).length < radius+ball.shape.radius+4 for ball in self.balls.values()):
             self.blocked_spawns += 1
@@ -151,8 +155,8 @@ class SpaceSimulation(Simulation):
     def step_frame(self):
         dt = 1/self.cfg.physics_hz
         for _ in range(self.cfg.physics_hz//self.cfg.fps):
-            # Continue feeding until the end, including after the first Rocket.
-            if self.time+1e-9 >= self.next_spawn and self.time < self.cfg.duration-.8:
+            if (self.time+1e-9 >= self.next_spawn and self.time < self.cfg.duration-.8
+                    and (self.first_final is None or not self.cfg.stop_feed_on_final)):
                 if len(self.balls) < self.cfg.max_balls:
                     self._spawn()
                 self.next_spawn += self.cfg.spawn_interval
@@ -163,7 +167,7 @@ class SpaceSimulation(Simulation):
             self.peak_balls = max(self.peak_balls, len(self.balls))
 
     def report(self):
-        return {**super().report(), 'theme': 'Space Emoji Merge',
+        return {**super().report(), 'theme': self.cfg.theme_name,
                 'levels': [b.name for b in self.cfg.brands],
                 'max_pre_correction_wall_penetration_px': round(self.max_escape, 4),
                 'deferred_crowded_merges': self.deferred_merges,

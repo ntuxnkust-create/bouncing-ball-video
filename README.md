@@ -1,6 +1,8 @@
 # Bouncing Ball Merge
 
-可直接產生直式彈跳合併短影音的 Python 專案。預設輸出 **1080 × 1920、30 FPS、60 秒、H.264 / AAC MP4**，包含與物理事件同步的立體聲音效，**沒有背景音樂或人聲**，不需要視窗、GPU、付費服務或 API Key。此 checkout 的視覺仍是原有汽車品牌版本；音效系統獨立於球體圖像，不改容器造型或合併規則。
+可直接產生直式彈跳合併短影音的 Python 專案。汽車版預設輸出 **1080 × 1920、30 FPS、60 秒、H.264 / AAC MP4**，包含與物理事件同步的立體聲音效，**沒有背景音樂或人聲**，不需要視窗、GPU、付費服務或 API Key。
+
+30 秒 Emoji 系列的成品及渲染指令見 [Space Emoji Merge](SPACE_EMOJI.md) 和 [Ocean Emoji Merge](OCEAN_EMOJI.md)。
 
 ## 直接執行
 

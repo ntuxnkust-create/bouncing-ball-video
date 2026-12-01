@@ -3,20 +3,21 @@ from functools import lru_cache
 import math
 import random
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
-from .geometry import load_background
+from .geometry import GlassGeometry, load_background
 
 
 class SpaceRenderer:
     def __init__(self, cfg):
         self.cfg = cfg
+        self.ocean = cfg.visual_style == 'ocean'
         self.background = load_background(cfg.background).convert('RGBA')
         self.textures = []
         for emoji in cfg.brands:
             path = cfg.logos_dir/emoji.logo
             if not path.is_file():
-                raise FileNotFoundError(f'Missing full-color emoji: {path}; run scripts/fetch_space_emoji.py')
+                raise FileNotFoundError(f'Missing full-color emoji: {path}; see assets/emoji/README.md')
             with Image.open(path) as original:
                 sprite = original.convert('RGBA')
             # Square Galaxy and diagonal Rocket/Moon silhouettes can extend
@@ -45,7 +46,31 @@ class SpaceRenderer:
             self.textures.append(glow)
         self.font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 36)
         self.small = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 20)
-        self.background = self._footer(self.background)
+        if self.ocean:
+            self._ocean_title()
+            self.glass_mask = Image.new('L', self.background.size)
+            points = GlassGeometry(cfg.geometry).points
+            ImageDraw.Draw(self.glass_mask).polygon([tuple(point) for point in points], fill=255)
+            self.glow_mask = Image.new('L', (160, 160))
+            ImageDraw.Draw(self.glow_mask).ellipse((43, 43, 117, 117), fill=255)
+            self.glow_mask = self.glow_mask.filter(ImageFilter.GaussianBlur(14))
+        else:
+            self.background = self._footer(self.background)
+
+    def _ocean_title(self):
+        # Set type in the black margin beside the open inlet.
+        font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 38)
+        lines = ['']
+        for word in self.cfg.title.split():
+            line = f'{lines[-1]} {word}'.strip()
+            if lines[-1] and font.getlength(line) > 340:
+                lines.append(word)
+            else:
+                lines[-1] = line
+        draw = ImageDraw.Draw(self.background)
+        for index, line in enumerate(lines):
+            color = (166, 225, 255) if index == len(lines)-1 else (236, 246, 253)
+            draw.text((51, 146+index*51), line, font=font, anchor='lt', fill=color)
 
     def _footer(self, image):
         draw = ImageDraw.Draw(image)
@@ -65,6 +90,8 @@ class SpaceRenderer:
 
     def draw(self, sim):
         image = self.background.copy()
+        if self.ocean:
+            self._ocean_effects(image, sim)
         for ball in sorted(sim.balls.values(), key=lambda b: (b.level, b.id)):
             # Body angle is clockwise in screen space; PIL rotates counterclockwise.
             angle = round(-math.degrees(ball.body.angle)/3)*3 % 360
@@ -76,6 +103,88 @@ class SpaceRenderer:
                                          Image.Resampling.LANCZOS)
             p = ball.body.position
             image.alpha_composite(texture, (round(p.x-texture.width/2), round(p.y-texture.height/2)))
+        if not self.ocean:
+            self._space_effects(image, sim)
+        image = image.convert('RGB')
+        if image.size != (self.cfg.width, self.cfg.height):
+            image = image.resize((self.cfg.width, self.cfg.height), Image.Resampling.LANCZOS)
+        return image
+
+    @staticmethod
+    def _bubble(draw, x, y, radius, opacity):
+        draw.ellipse((x-radius, y-radius, x+radius, y+radius),
+                     outline=(114, 204, 251, opacity))
+        if radius >= 4:
+            draw.arc((x-radius+1, y-radius+1, x+radius-1, y+radius-1),
+                     208, 270, fill=(195, 238, 255, opacity))
+
+    def _ocean_effects(self, image, sim):
+        effects = Image.new('RGBA', image.size)
+        draw = ImageDraw.Draw(effects)
+        for index in range(6):
+            phase = (sim.time*(.105+index*.007)+index/6) % 1
+            x = 250+index*113+math.sin(sim.time*.69+index*2)*18
+            y = 1430-phase*500
+            self._bubble(draw, x, y, 3+index % 3, round(52*math.sin(math.pi*phase)))
+
+        for event in reversed(sim.events):
+            age = sim.time-event.time
+            if age > 1.55:
+                break
+            if event.kind not in {'merge', 'final'} or age < 0:
+                continue
+            level = event.level
+            final = event.kind == 'final'
+            shark = level == len(self.cfg.brands)-2
+            if final:
+                duration, count, strength = 1.55, 35, 145
+            elif shark:
+                duration, count, strength = .90, 21, 109
+            else:
+                duration, count, strength = .56, 12, 74
+            if age >= duration:
+                continue
+            progress = age/duration
+            fade = (1-progress)**1.45
+            radius = self.cfg.brands[level].radius
+            diameter = round(radius*(2.7+progress*2))
+            glow = Image.new('RGBA', (diameter, diameter), (52, 179, 241))
+            glow.putalpha(self.glow_mask.resize(glow.size, Image.Resampling.BILINEAR)
+                          .point(lambda value: round(value*(strength/255)*fade)))
+            effects.alpha_composite(glow, (round(event.x-diameter/2), round(event.y-diameter/2)))
+
+            rng = random.Random(event.pair[0] if event.pair else round(event.time*10000))
+            max_speed = 262 if final else 182
+            rise_speed = 111 if final else 38
+            max_radius = 9 if final else 6
+            for index in range(count):
+                angle = rng.uniform(0, math.tau)
+                speed = rng.uniform(65, max_speed)
+                distance = radius*.65+speed*age
+                x = event.x+math.cos(angle)*distance
+                y = event.y+math.sin(angle)*distance-age*rise_speed
+                size = rng.uniform(2, max_radius)*(1-.45*progress)
+                if index % 3 == 0:
+                    draw.ellipse((x-size*.42, y-size*.42, x+size*.42, y+size*.42),
+                                 fill=(172, 226, 255, round(202*fade)))
+                else:
+                    self._bubble(draw, x, y, size, round(173*fade))
+
+            # The first instant of a shark or whale merge sends out a few
+            # brighter highlights among the bubbles without a full-frame flash.
+            if (shark or final) and progress < .65:
+                length = (25 if final else 15)*(1-progress)
+                for angle in (.6, 2.2, 3.5, 4.8, 5.6):
+                    dx, dy = math.cos(angle), math.sin(angle)
+                    distance = radius*(.95+progress*.80)
+                    start = (event.x+dx*distance, event.y+dy*distance)
+                    end = (start[0]+dx*length, start[1]+dy*length)
+                    draw.line((start, end), fill=(190, 238, 255, round(158*fade)), width=2)
+
+        effects.putalpha(ImageChops.multiply(effects.getchannel('A'), self.glass_mask))
+        image.alpha_composite(effects)
+
+    def _space_effects(self, image, sim):
         effects = Image.new('RGBA', image.size)
         draw = ImageDraw.Draw(effects)
         for event in reversed(sim.events):
@@ -107,7 +216,3 @@ class SpaceRenderer:
             draw = ImageDraw.Draw(image)
             draw.text((540, 1605), 'FINAL FORM UNLOCKED', font=self.font,
                       fill=(255, 224, 155), anchor='mm', stroke_width=2, stroke_fill=(8, 15, 24))
-        image = image.convert('RGB')
-        if image.size != (self.cfg.width, self.cfg.height):
-            image = image.resize((self.cfg.width, self.cfg.height), Image.Resampling.LANCZOS)
-        return image

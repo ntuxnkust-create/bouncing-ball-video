@@ -53,6 +53,11 @@ def _pop(t, strength=1.0):
     return np.sin(phase)*envelope
 
 
+def _fade_tail(samples, rate):
+    fade = np.clip((len(samples)-1-np.arange(len(samples)))/(rate*.025), 0, 1)
+    return samples*fade
+
+
 def procedural(kind, level, rate):
     """Replace this sound bank or supply WAVs; event scheduling is independent."""
     length = {"wall": .23, "ball": .19, "merge": .48+min(level, 12)*.025, "final": 1.55}[kind]
@@ -77,13 +82,49 @@ def procedural(kind, level, rate):
             samples += _bell(t-i*.075, 523.2511*interval, 4.7)*.35
         samples += _bell(t-.45, 1046.5022, 4)*.27
     # Short tail fade prevents truncation clicks.
-    fade = np.minimum(1, (len(t)-1-np.arange(len(t)))/(rate*.025))
-    return (samples*np.maximum(0, fade)).astype(np.float64)
+    return _fade_tail(samples, rate)
+
+
+def _bubble(t, frequency):
+    positive = np.maximum(t, 0)
+    # A tiny rising resonance under the pop, like a released bubble.
+    sweep = positive + .30*(positive + np.expm1(-positive*48)/48)
+    envelope = (-np.expm1(-positive*540))*np.exp(-positive*31)
+    return np.sin(math.tau*frequency*sweep)*envelope
+
+
+def _ocean_effect(kind, level, rate):
+    length = {"wall": .135, "ball": .115, "merge": .32, "final": .96}[kind]
+    t = np.arange(round(length*rate))/rate
+    if kind == "wall":
+        samples = .72*_bell(t, 1090+28*min(level, 5), 35)
+        samples += .12*_bell(t-.002, 1800, 52)
+    elif kind == "ball":
+        samples = .72*_pop(t, .27+.052*min(level, 5))
+    elif kind == "merge":
+        pitch = 380+48*min(level, 5)
+        samples = .64*_pop(t, .55) + .46*_bubble(t-.014, pitch)
+        samples += .23*_bubble(t-.054, pitch*1.45)
+        if level >= 3:
+            samples += (.34 if level >= 4 else .24)*_bell(t-.048, pitch*1.68, 14)
+    else:
+        samples = .53*_pop(t, .55) + .32*_bubble(t-.017, 348)
+        samples += .19*_bubble(t-.064, 506)
+        samples += .32*_bell(t-.055, 587.33, 7.6)
+        samples += .22*_bell(t-.108, 880.00, 7.6)
+        samples += .29*_bell(t-.175, 1174.66, 6.8)
+    return _fade_tail(samples, rate)
+
+
+SOUND_PROFILES = {"default": procedural, "ocean": _ocean_effect}
 
 
 class SoundBank:
-    def __init__(self, cfg):
+    def __init__(self, cfg, *, profile="default"):
+        if profile not in SOUND_PROFILES:
+            raise ValueError(f"Unknown sound profile: {profile}")
         self.cfg = cfg
+        self.synthesize_effect = SOUND_PROFILES[profile]
         self.cache = {}
         self.custom = {}
         for kind in sorted(KINDS):
@@ -119,7 +160,7 @@ class SoundBank:
             return self.custom[kind]
         key = (kind, min(level, 12))
         if key not in self.cache:
-            self.cache[key] = procedural(kind, level, self.cfg.audio_rate)
+            self.cache[key] = self.synthesize_effect(kind, level, self.cfg.audio_rate)
         return self.cache[key]
 
 
@@ -204,9 +245,9 @@ def schedule(cfg, events, bank, presentation_offset=0.0):
                       "max_scheduled_voices": max_active, "audible_events": len(selected)}
 
 
-def synthesize(cfg: Config, events, path: Path, presentation_offset=0.0):
+def synthesize(cfg: Config, events, path: Path, presentation_offset=0.0, *, profile="default"):
     cfg.validate()
-    bank = SoundBank(cfg)
+    bank = SoundBank(cfg, profile=profile)
     voices, stats = schedule(cfg, events, bank, presentation_offset)
     rate = cfg.audio_rate
     total = round(cfg.frames/cfg.fps*rate)

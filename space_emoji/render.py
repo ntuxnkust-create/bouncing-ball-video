@@ -60,12 +60,13 @@ def render(cfg, overwrite=False):
                     log.seek(0)
                     raise RuntimeError(log.read()[-5000:]) from error
                 raise
-        audio = synthesize(cfg, sim.events, wav, presentation_offset=1/cfg.fps)
+        audio = synthesize(cfg, sim.events, wav, presentation_offset=1/cfg.fps,
+                           profile=cfg.sound_profile)
         subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y',
                         '-i', str(silent), '-i', str(wav), '-map', '0:v:0', '-map', '1:a:0',
                         '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', str(cfg.audio_rate),
                         '-ac', '2', '-t', str(cfg.frames/cfg.fps), '-movflags', '+faststart',
-                        '-metadata', 'title=Space Emoji Merge', '-metadata',
+                        '-metadata', f'title={cfg.theme_name}', '-metadata',
                         'comment=Actual collision and merge sound effects; no music or speech', str(complete)], check=True)
         validation = verify_video(complete, cfg.width, cfg.height, cfg.fps, cfg.frames)
         report = {'simulation': sim.report(), 'audio': audio, 'validation': validation,
