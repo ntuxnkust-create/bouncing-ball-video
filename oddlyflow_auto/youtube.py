@@ -1,7 +1,7 @@
 """OAuth-authorized upload, fail closed on missing API credentials.
 
-YouTube API projects created after July 28, 2020 and not verified can have
-video uploads restricted to private mode; approval/audit may be required.
+Current YouTube documentation allows public/unlisted uploads from unverified API
+projects. OAuth consent requirements can still apply.
 """
 import argparse
 import datetime as dt
@@ -63,7 +63,7 @@ def upload(manifest_file: Path, *, dry_run: bool = False) -> dict:
     # Google allows this API project to publish publicly.
     return {"video_id": video_id, "url": f"https://youtu.be/{video_id}",
             "privacy_now": privacy, "publish_at": timestamp,
-            "note": "Scheduled public availability is subject to YouTube policy and API project verification."}
+            "note": "Scheduled public availability is subject to YouTube processing and policy."}
 
 
 def main():
