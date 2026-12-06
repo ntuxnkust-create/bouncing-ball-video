@@ -121,10 +121,13 @@ SOUND_PROFILES = {"default": procedural, "ocean": _ocean_effect}
 
 class SoundBank:
     def __init__(self, cfg, *, profile="default"):
-        if profile not in SOUND_PROFILES:
+        if callable(profile):
+            self.synthesize_effect = profile
+        elif profile in SOUND_PROFILES:
+            self.synthesize_effect = SOUND_PROFILES[profile]
+        else:
             raise ValueError(f"Unknown sound profile: {profile}")
         self.cfg = cfg
-        self.synthesize_effect = SOUND_PROFILES[profile]
         self.cache = {}
         self.custom = {}
         for kind in sorted(KINDS):

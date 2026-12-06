@@ -4,6 +4,18 @@
 
 30 秒 Emoji 系列的成品及渲染指令見 [Space Emoji Merge](SPACE_EMOJI.md) 和 [Ocean Emoji Merge](OCEAN_EMOJI.md)。
 
+## Rainbow Marble Sorting
+
+60 顆玻璃彈珠從同一個入口落下，在重力與橫向磁力作用下沿六條弧形管道分流。每顆彈珠完全通過對色杯口時，對應計數器加一並觸發該杯音高的 Plink。正式版為 30 秒直式影片。[下載 MP4](downloads/rainbow-marble/rainbow-marble-sorting.mp4)
+
+```bash
+bash scripts/setup.sh
+.venv/bin/python -m rainbow_marble --simulate-only
+.venv/bin/python -m rainbow_marble
+```
+
+輸出位於 `outputs/rainbow-marble-sorting.mp4`。`rainbow_marble/config.py` 管理顏色、數量與物理參數，`geometry.py` 提供繪圖及碰撞共用的管壁與杯子座標，`audio.py` 設定玻璃音色、音量與聲部上限。
+
 ## 直接執行
 
 需求：Python **3.12**（已驗證）、FFmpeg / FFprobe（須支援 `libx264` 與 `aac`）。Linux、macOS 可用以下指令；Ubuntu 可先安裝 `sudo apt-get install python3-venv ffmpeg fonts-dejavu-core`。
