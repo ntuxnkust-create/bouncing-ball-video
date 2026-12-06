@@ -40,6 +40,42 @@ def choose_preset(day: dt.date) -> str:
     return names[day.toordinal() % len(names)]
 
 
+def choose_preset_with_ai(day: dt.date) -> str:
+    """Let AI choose from tested renderers only; fallback rotates fairly.
+
+    The prompt asks for visual variety, but there are currently only three
+    supported renderers. This never executes generated Python or shell code.
+    """
+    fallback = choose_preset(day)
+    key = os.getenv("OPENAI_API_KEY")
+    if not key:
+        return fallback
+    from urllib.request import Request, urlopen
+    payload = {
+        "model": os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+        "temperature": 0.5,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": "You curate visually satisfying YouTube Shorts. Return a JSON object with one key, preset. The ONLY allowed values are space, ocean, marbles. Never invent a renderer."},
+            {"role": "user", "content": f"OddlyFlow daily short for {day.isoformat()}. Choose a visually interesting proven renderer from space emoji merge, ocean emoji merge, or marble sorting. Prefer today's rotating candidate {fallback}, to keep variety over time."},
+        ],
+    }
+    req = Request("https://api.openai.com/v1/chat/completions",
+                  data=json.dumps(payload).encode("utf-8"),
+                  headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+                  method="POST")
+    try:
+        with urlopen(req, timeout=35) as res:
+            message = json.load(res)["choices"][0]["message"]["content"]
+        result = json.loads(message)
+        value = result.get("preset")
+        if value in PRESETS:
+            return value
+    except Exception as exc:
+        print("AI topic selection unavailable; using preset rotation:", type(exc).__name__, file=sys.stderr)
+    return fallback
+
+
 def ai_metadata(preset: str, day: dt.date) -> dict:
     """Optional text-only AI metadata. Safe fallback when API not configured."""
     fallback = {k: PRESETS[preset][k] for k in ("title", "description")}
@@ -104,7 +140,7 @@ def main(argv=None):
     parser.add_argument("--render", action="store_true", help="Render full 30s video; otherwise plan only")
     args = parser.parse_args(argv)
     day = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
-    preset = args.preset or choose_preset(day)
+    preset = args.preset or choose_preset_with_ai(day)
     OUT.mkdir(parents=True, exist_ok=True)
     target = OUT / f"oddlyflow-{day.isoformat()}-{preset}.mp4"
     metadata = ai_metadata(preset, day)
