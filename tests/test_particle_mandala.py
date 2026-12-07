@@ -58,4 +58,4 @@ class MandalaTests(unittest.TestCase):
         self.assertLess(stats['peak'], cfg.sound.ceiling)
         self.assertFalse(samples[:cfg.audio_rate].any() or samples[-cfg.audio_rate:].any())
         onset = np.flatnonzero(samples.any(axis=1))[0]
-        self.assertLess(abs(onset/cfg.audio_rate-2.2), .002)
+        self.assertLess(abs(onset/cfg.audio_rate-1.4), .002)

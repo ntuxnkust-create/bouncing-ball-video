@@ -14,11 +14,11 @@ class MandalaConfig:
     count: int = 1500
     symmetry: int = 12
     seed: int = 42
-    rotation_speed: float = .072
+    rotation_speed: float = .115
     drift_turns: int = 1
     palette: tuple = (
-        (118, 235, 255), (122, 195, 255), (147, 167, 255),
-        (181, 154, 255), (214, 172, 255), (251, 188, 244),
+        (154, 250, 255), (132, 217, 255), (164, 184, 255),
+        (198, 172, 255), (231, 187, 255), (255, 206, 248),
     )
     width: int = 1080
     height: int = 1920

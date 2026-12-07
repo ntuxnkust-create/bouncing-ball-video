@@ -52,6 +52,10 @@ class MandalaMotion:
         self.cloud_radial = np.sqrt(rng.uniform(.045, 1, cfg.count))
         self.phase = rng.uniform(0, math.tau, cfg.count)
         self.ring = 51+36*np.rint((self.radius-51)/36)
+        # A symmetric radial warp turns the circular rim into a scalloped
+        # star while swinging the interior petals between adjacent spokes.
+        self.scallop = np.cos(self.angle*cfg.symmetry)
+        self.petal_shift = (np.pi/cfg.symmetry)*np.sin(self.radius/447*np.pi)**2
         self.release_delay = .085*(1-self.radius/self.radius.max())
         self.center = np.array([540., 988.])
         self.frame = 0
@@ -68,22 +72,27 @@ class MandalaMotion:
         # The ellipsoidal cloud opens into a circular figure. Interpolate
         # radius and unwrapped angle so particles arc outward on release.
         spin = self.cfg.rotation_speed*self.cfg.duration/30
-        twist = (1-ease((s-5)/11))*(.9+1.8*self.radius/447)
+        twist = (1-ease((s-4)/8.5))*(.65+2.65*self.radius/447)
         rotation = spin*(s-15)
-        gather = ease(s/9.8)
-        morph = ease((s-9.5)/8.5)
-        release = ease((u-.80-self.release_delay*.45)/(.195-self.release_delay*.45))
-        ring_angle = self.angle+rotation+twist*(1-morph)
-        ring_radius = self.ring*(.72+.28*ease((s-3)/7))
-        design_radius = ring_radius+(self.radius-ring_radius)*morph
+        gather = ease(s/6.7)
+        morph = ease((s-6.2)/6.3)
+        bloom = ease((s-13.6)/3.9)
+        release_start = 23/30
+        release = ease((u-release_start-self.release_delay*.45)
+                       /(.995-release_start-self.release_delay*.45))
+        ring_angle = self.angle+rotation+twist*(1-morph)+bloom*self.petal_shift
+        ring_radius = self.ring*(.69+.31*ease((s-2.5)/4.2))
+        petal_radius = self.radius*(1-.11*bloom*(1-self.scallop))
+        design_radius = ring_radius+(petal_radius-ring_radius)*morph
         # Choose windings at fixed reference angles, never from instantaneous
         # angles, to avoid a direction flip as a particle crosses a branch cut.
         gather_turns = np.rint((self.cloud_angle+1-self.angle+10*spin
-                                -(.9+1.8*self.radius/447))/math.tau)
-        release_turns = np.rint((self.angle+12*spin-self.cloud_angle-5.65)/math.tau)
+                                -(.65+2.65*self.radius/447))/math.tau)
+        release_turns = np.rint((self.angle+self.petal_shift+11*spin-self.cloud_angle-5.5)
+                                /math.tau)
         gathered_theta = cloud_theta+(ring_angle+math.tau*gather_turns-cloud_theta)*gather
         spread_theta = ring_angle+(cloud_theta+math.tau*release_turns-ring_angle)*release
-        theta = gathered_theta if s < 24 else spread_theta
+        theta = gathered_theta if u < release_start else spread_theta
         shape_weight = gather*(1-release)
         x_radius = 469*cloud_r+(design_radius-469*cloud_r)*shape_weight
         y_radius = 697*cloud_r+(design_radius-697*cloud_r)*shape_weight
@@ -96,8 +105,8 @@ class MandalaMotion:
         self.points = self.positions(self.time)
         self.frame += 1
         if self.frame == 1:
-            rhythm = ((2.2,'wall'), (4.8,'wall'), (7.4,'ball'), (10,'ball'),
-                      (14.1,'merge'), (18,'final'), (24.35,'wall'))
+            rhythm = ((1.4,'wall'), (3.8,'wall'), (6.2,'ball'), (9,'ball'),
+                      (12.5,'merge'), (17.5,'final'), (23.35,'wall'))
             self.events = [Event(s/30*self.cfg.duration+1/self.cfg.fps, kind, 540, 988, i)
                            for i,(s,kind) in enumerate(rhythm)]
 

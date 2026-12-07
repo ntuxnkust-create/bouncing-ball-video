@@ -15,12 +15,12 @@ class MandalaRenderer:
         # luminance close to the center so tight curves still read as dots.
         self.sprites = {}
         y, x = np.mgrid[-6:7, -6:7]
-        for size, radius in enumerate((1.38, 1.79, 2.18, 2.55)):
+        for size, radius in enumerate((1.64, 2.04, 2.39, 2.75)):
             for sx in range(2):
                 for sy in range(2):
                     d = np.hypot(x-sx/2, y-sy/2)
-                    core = .87*np.clip(radius+.55-d, 0, 1)
-                    halo = .22*np.exp(-d*d/(1.65*radius)**2)
+                    core = .91*np.clip(radius+.55-d, 0, 1)
+                    halo = .25*np.exp(-d*d/(1.65*radius)**2)
                     light = np.clip(core+halo, 0, 1)
                     self.sprites[size, sx, sy] = Image.fromarray(np.rint(light*255).astype('uint8'))
 
