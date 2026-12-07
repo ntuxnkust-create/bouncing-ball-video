@@ -4,6 +4,17 @@
 
 30 秒 Emoji 系列的成品及渲染指令見 [Space Emoji Merge](SPACE_EMOJI.md) 和 [Ocean Emoji Merge](OCEAN_EMOJI.md)。
 
+## Perfect Particle Mandala
+
+1,500 顆光點從旋轉的粒子雲聚成同心環，再排列成 12 重對稱的花形曼陀羅。30 秒的循環保留接點的位置與速度，音軌使用七個短音效。[下載 MP4](downloads/particle-mandala/perfect-particle-mandala.mp4)
+
+```bash
+bash scripts/setup.sh
+.venv/bin/python -m particle_mandala
+```
+
+在 `particle_mandala/config.py` 調整粒子數、對稱階數、顏色、旋轉速度及片長。在 `motion.py` 實作另一個單扇區採樣函式，即可交給 `MandalaMotion` 反覆旋轉成新的圖案。正式影片輸出至 `outputs/perfect-particle-mandala.mp4`。
+
 ## Rainbow Marble Sorting
 
 60 顆玻璃彈珠從同一個入口落下，在重力與橫向磁力作用下沿六條弧形管道分流。每顆彈珠完全通過對色杯口時，對應計數器加一並觸發該杯音高的 Plink。正式版為 30 秒直式影片。[下載 MP4](downloads/rainbow-marble/rainbow-marble-sorting.mp4)
