@@ -53,7 +53,7 @@ class MandalaTests(unittest.TestCase):
             with wave.open(str(path)) as wav:
                 samples = np.frombuffer(wav.readframes(wav.getnframes()), '<i2').reshape(-1, 2)
         self.assertEqual(len(samples), 30*cfg.audio_rate)
-        self.assertEqual(stats['audible_events'], 7)
+        self.assertEqual(stats['audible_events'], 12)
         self.assertGreater(stats['peak'], .02)
         self.assertLess(stats['peak'], cfg.sound.ceiling)
         self.assertFalse(samples[:cfg.audio_rate].any() or samples[-cfg.audio_rate:].any())

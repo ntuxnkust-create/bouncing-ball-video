@@ -6,7 +6,7 @@
 
 ## Perfect Particle Mandala
 
-1,500 顆光點從旋轉的粒子雲聚成同心環，再排列成 12 重對稱的花形曼陀羅。30 秒的循環保留接點的位置與速度，音軌使用七個短音效。[下載 MP4](downloads/particle-mandala/perfect-particle-mandala.mp4)
+1,500 顆光點從旋轉的粒子雲聚成同心環，再排列成 12 重對稱的花形曼陀羅。30 秒的循環保留接點的位置與速度，光點帶有短暫拖影，花形展開時會有柔光向外移動，音軌使用十二個短音效。[下載 MP4](downloads/particle-mandala/perfect-particle-mandala.mp4)
 
 ```bash
 bash scripts/setup.sh

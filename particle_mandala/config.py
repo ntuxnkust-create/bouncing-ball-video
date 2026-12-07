@@ -29,8 +29,8 @@ class MandalaConfig:
     encoder_threads: int = 4
     audio_rate: int = 48000
     sound: SoundConfig = field(default_factory=lambda: SoundConfig(
-        assets_dir=Path(__file__).resolve().parent/'sounds', wall_gain=.18,
-        ball_gain=.23, merge_gain=.24, final_gain=.30, ceiling=.76, max_voices=4,
+        assets_dir=Path(__file__).resolve().parent/'sounds', wall_gain=.32,
+        ball_gain=.37, merge_gain=.43, final_gain=.48, ceiling=.76, max_voices=4,
     ))
 
     @property

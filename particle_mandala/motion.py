@@ -5,6 +5,9 @@ import numpy as np
 from bouncing_ball.simulation import Event
 
 
+LIGHT_SWEEPS = (6.2, 12.5, 17.5, 20.9, 23.35)
+
+
 def ease(x):
     x = np.clip(x, 0, 1)
     return x**3*(10+x*(-15+6*x))
@@ -105,10 +108,13 @@ class MandalaMotion:
         self.points = self.positions(self.time)
         self.frame += 1
         if self.frame == 1:
-            rhythm = ((1.4,'wall'), (3.8,'wall'), (6.2,'ball'), (9,'ball'),
-                      (12.5,'merge'), (17.5,'final'), (23.35,'wall'))
-            self.events = [Event(s/30*self.cfg.duration+1/self.cfg.fps, kind, 540, 988, i)
-                           for i,(s,kind) in enumerate(rhythm)]
+            rings, flower, bloom, shimmer, release = LIGHT_SWEEPS
+            rhythm = ((1.4,'wall',0), (2.7,'wall',1), (3.8,'wall',2),
+                      (rings,'ball',2), (7.8,'wall',1), (9,'ball',3),
+                      (flower,'merge',1), (14.8,'ball',4), (bloom,'final',2),
+                      (shimmer,'merge',3), (release,'wall',6), (26.4,'wall',7))
+            self.events = [Event(s/30*self.cfg.duration+1/self.cfg.fps, kind, 540, 988, level)
+                           for s,kind,level in rhythm]
 
     def report(self):
         return {'particles': self.cfg.count, 'symmetry': self.cfg.symmetry,
