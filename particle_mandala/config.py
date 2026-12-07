@@ -10,15 +10,15 @@ from config import SoundConfig
 class MandalaConfig:
     output: Path = Path(__file__).resolve().parents[1] / 'outputs/perfect-particle-mandala.mp4'
     theme_name: str = 'Perfect Particle Mandala'
-    title: str = 'Can 1,500 Dots Form a Perfect Pattern?'
+    title: str = ''
     count: int = 1500
     symmetry: int = 12
     seed: int = 42
     rotation_speed: float = .072
     drift_turns: int = 1
     palette: tuple = (
-        (83, 211, 236), (85, 171, 245), (103, 130, 250),
-        (149, 123, 247), (192, 141, 241), (234, 166, 226),
+        (118, 235, 255), (122, 195, 255), (147, 167, 255),
+        (181, 154, 255), (214, 172, 255), (251, 188, 244),
     )
     width: int = 1080
     height: int = 1920
