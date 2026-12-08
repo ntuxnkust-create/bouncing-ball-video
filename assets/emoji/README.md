@@ -30,3 +30,7 @@ The files are committed for offline rendering. `manifest.json` records the pinne
 | 6 | ocean/1f433.png | 🐳 Whale |
 
 The Ocean files are committed for offline rendering. Use the pinned source URLs and SHA-256 hashes in `ocean/manifest.json` to restore the exact originals.
+
+## Fruit Emoji Merge
+
+The `fruit/` directory contains transparent 256 × 256 PNGs rasterized from the Twemoji 14.0.2 SVGs. Each upstream SVG URL and delivered PNG hash is listed in `fruit/manifest.json`. The Fruit renderer boosts the saturation and brightness of these images.

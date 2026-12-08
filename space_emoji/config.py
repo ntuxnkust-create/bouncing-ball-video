@@ -42,6 +42,8 @@ class SpaceConfig(Config):
     elasticity: float = 0.58
     friction: float = 0.43
     spawn_interval: float = 0.40
+    opening_interval: float = .40
+    opening_duration: float = 0.0
     max_feed_level: int = 4  # zero-based
     lower_level_weight: float = .65
     late_pairing_start: float = .45
@@ -62,6 +64,8 @@ class SpaceConfig(Config):
         super().validate()
         if self.max_feed_level < 0:
             raise ValueError('max_feed_level must be a nonnegative level index')
+        if not 0 < self.opening_interval or not 0 <= self.opening_duration < self.duration:
+            raise ValueError('Invalid opening feed settings')
 
 
 @dataclass(frozen=True)
@@ -89,4 +93,38 @@ class OceanConfig(SpaceConfig):
     ))
 
 
-THEMES = {'space': SpaceConfig, 'ocean': OceanConfig}
+@dataclass(frozen=True)
+class FruitConfig(SpaceConfig):
+    seed: int = 48
+    theme_name: str = 'Fruit Emoji Merge'
+    visual_style: str = 'fruit'
+    title: str = ''
+    output: Path = ROOT / 'outputs/fruit-emoji-merge.mp4'
+    logos_dir: Path = ROOT / 'assets/emoji/fruit'
+    brands: tuple[Brand, ...] = (
+        Brand('Cherries', '🍒', (250, 64, 102), 48, '1f352.png'),
+        Brand('Strawberry', '🍓', (255, 84, 109), 56, '1f353.png'),
+        Brand('Tangerine', '🍊', (255, 157, 49), 66, '1f34a.png'),
+        Brand('Red Apple', '🍎', (255, 73, 83), 80, '1f34e.png'),
+        Brand('Pineapple', '🍍', (255, 215, 83), 94, '1f34d.png'),
+        Brand('Watermelon', '🍉', (117, 250, 141), 118, '1f349.png'),
+    )
+    gravity: float = 1770.0
+    spawn_interval: float = .71
+    opening_interval: float = .28
+    opening_duration: float = 1.34
+    feed_unlock_rate: float = 3.65
+    max_feed_level: int = 3
+    lower_level_weight: float = .52
+    late_pairing_start: float = .40
+    late_pairing_bias: float = .70
+    max_balls: int = 24
+    stop_feed_on_final: bool = True
+    sound: SoundConfig = field(default_factory=lambda: SoundConfig(
+        assets_dir=ROOT / 'assets/fruit-sounds', max_voices=6,
+        wall_gain=.19, ball_gain=.26, merge_gain=.47, final_gain=.60,
+        global_cooldown=.06, upgrade_duck_seconds=.27, master_gain=1.15, ceiling=.82,
+    ))
+
+
+THEMES = {'space': SpaceConfig, 'ocean': OceanConfig, 'fruit': FruitConfig}

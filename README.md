@@ -4,6 +4,18 @@
 
 30 秒 Emoji 系列的成品及渲染指令見 [Space Emoji Merge](SPACE_EMOJI.md) 和 [Ocean Emoji Merge](OCEAN_EMOJI.md)。
 
+## Fruit Emoji Merge
+
+🍒 → 🍓 → 🍊 → 🍎 → 🍍 → 🍉。水果版使用同一座藍色玻璃容器與物理引擎。正式版使用種子 48，首次合併在 1.77 秒，西瓜在 24.96 秒由兩顆鳳梨接觸合成。[下載正式影片](downloads/fruit-emoji/fruit-emoji-merge.mp4)
+
+```bash
+bash scripts/setup.sh
+.venv/bin/python -m space_emoji --theme fruit --simulate-only
+.venv/bin/python -m space_emoji --theme fruit
+```
+
+正式版輸出到 `outputs/fruit-emoji-merge.mp4`。畫面以六種彩色水果和合併特效呈現，音軌使用事件觸發的碰撞與合併音效。[Twemoji 素材與授權](assets/emoji/README.md#fruit-emoji-merge)
+
 ## Rainbow Marble Sorting
 
 60 顆玻璃彈珠從同一個入口落下，在重力與橫向磁力作用下沿六條弧形管道分流。每顆彈珠完全通過對色杯口時，對應計數器加一並觸發該杯音高的 Plink。正式版為 30 秒直式影片。[下載 MP4](downloads/rainbow-marble/rainbow-marble-sorting.mp4)

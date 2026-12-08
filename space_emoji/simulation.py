@@ -159,7 +159,9 @@ class SpaceSimulation(Simulation):
                     and (self.first_final is None or not self.cfg.stop_feed_on_final)):
                 if len(self.balls) < self.cfg.max_balls:
                     self._spawn()
-                self.next_spawn += self.cfg.spawn_interval
+                interval = (self.cfg.opening_interval if self.time < self.cfg.opening_duration
+                            else self.cfg.spawn_interval)
+                self.next_spawn += interval
             self.space.step(dt)
             self.time += dt
             self._merge()

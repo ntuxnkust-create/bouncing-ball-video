@@ -1,4 +1,4 @@
-"""Production entry point for the Space and Ocean films."""
+"""Production entry point for the Emoji Merge films."""
 from functools import partial
 
 from bouncing_ball.audio import synthesize
