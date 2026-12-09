@@ -1,17 +1,17 @@
-"""Validate production Fruit footage against the actual collision callbacks."""
+"""Validate Fruit and Dessert production presets against actual collision callbacks."""
 import hashlib
 import json
 import unittest
 
 from PIL import Image, ImageChops
 
-from space_emoji.config import FruitConfig
+from space_emoji.config import DessertConfig, FruitConfig
 from space_emoji.geometry import load_background
 from space_emoji.graphics import SpaceRenderer
 from space_emoji.simulation import SpaceSimulation
 
 
-class AuditedFruitSimulation(SpaceSimulation):
+class AuditedMergeSimulation(SpaceSimulation):
     def __init__(self, cfg):
         super().__init__(cfg)
         self.feed_levels = []
@@ -32,8 +32,16 @@ class AuditedFruitSimulation(SpaceSimulation):
 
 class FruitTests(unittest.TestCase):
     def test_production_watermelon_results_from_pineapple_contact(self):
-        cfg = FruitConfig()
-        sim = AuditedFruitSimulation(cfg)
+        self._check_production_merge(FruitConfig(), earliest_final=24)
+
+    def test_production_birthday_cake_results_from_shortcake_contact(self):
+        upgrades = self._check_production_merge(DessertConfig(), earliest_final=22)
+        self.assertLess(max(b.time-a.time for a, b in zip(upgrades, upgrades[1:])), 3.1)
+        midgame_levels = {e.level for e in upgrades if 12 <= e.time < 22}
+        self.assertTrue({3, 4} <= midgame_levels)
+
+    def _check_production_merge(self, cfg, earliest_final):
+        sim = AuditedMergeSimulation(cfg)
         for index in range(cfg.frames):
             sim.step_frame()
             if index == cfg.fps-1:
@@ -52,16 +60,21 @@ class FruitTests(unittest.TestCase):
         self.assertEqual(len(consumed), len(set(consumed)))
         for event in upgrades:
             self.assertEqual(sim.contacts[event.pair], (event.level-1,)*2)
-        watermelon = [event for event in upgrades if event.kind == 'final']
-        self.assertEqual(len(watermelon), 1)
-        self.assertEqual(watermelon[0].level, 5)
-        self.assertGreaterEqual(watermelon[0].time, 24)
-        self.assertLess(watermelon[0].time, 27)
+        final = [event for event in upgrades if event.kind == 'final']
+        self.assertEqual(len(final), 1)
+        self.assertEqual(final[0].level, 5)
+        self.assertGreaterEqual(final[0].time, earliest_final)
+        self.assertLess(final[0].time, 27)
         self.assertLess(sim.max_merge_residual_overlap, .5)
         self.assertEqual(sum(b.level == 5 for b in sim.balls.values()), 1)
+        return upgrades
 
-    def test_fruit_sprites_and_text_free_background(self):
-        cfg = FruitConfig()
+    def test_fruit_and_dessert_sprites_and_text_free_background(self):
+        for cfg in (FruitConfig(), DessertConfig()):
+            with self.subTest(theme=cfg.theme_name):
+                self._check_sprites_and_background(cfg)
+
+    def _check_sprites_and_background(self, cfg):
         manifest = json.loads((cfg.logos_dir/'manifest.json').read_text())
         self.assertEqual([brand.logo for brand in cfg.brands], [item['file'] for item in manifest])
         for item in manifest:

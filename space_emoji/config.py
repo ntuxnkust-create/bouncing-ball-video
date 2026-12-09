@@ -127,4 +127,23 @@ class FruitConfig(SpaceConfig):
     ))
 
 
-THEMES = {'space': SpaceConfig, 'ocean': OceanConfig, 'fruit': FruitConfig}
+@dataclass(frozen=True)
+class DessertConfig(FruitConfig):
+    seed: int = 51
+    theme_name: str = 'Dessert Emoji Merge'
+    visual_style: str = 'dessert'
+    output: Path = ROOT / 'outputs/dessert-emoji-merge.mp4'
+    logos_dir: Path = ROOT / 'assets/emoji/dessert'
+    spawn_interval: float = .80
+    brands: tuple[Brand, ...] = (
+        Brand('Candy', '🍬', (250, 125, 205), 54, '1f36c.png'),
+        Brand('Lollipop', '🍭', (255, 153, 197), 60, '1f36d.png'),
+        Brand('Doughnut', '🍩', (255, 170, 107), 70, '1f369.png'),
+        Brand('Cupcake', '🧁', (248, 155, 227), 83, '1f9c1.png'),
+        Brand('Shortcake', '🍰', (255, 155, 172), 98, '1f370.png'),
+        Brand('Birthday Cake', '🎂', (255, 222, 161), 126, '1f382.png'),
+    )
+
+
+THEMES = {'space': SpaceConfig, 'ocean': OceanConfig, 'fruit': FruitConfig,
+          'dessert': DessertConfig}

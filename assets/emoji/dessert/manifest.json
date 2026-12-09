@@ -1,0 +1,32 @@
+[
+  {
+    "file": "1f36c.png",
+    "sha256": "c44b51c00ca7b2ab988522292f244b183417516f04ff34125cca897a9c953190",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f36c.svg"
+  },
+  {
+    "file": "1f36d.png",
+    "sha256": "cf91667f35f2746d8a5d1ed9463cdbd9350641daadfa4678bb318ed0e94325cb",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f36d.svg"
+  },
+  {
+    "file": "1f369.png",
+    "sha256": "e01913ff9f136b7f29d1ee3dab276b32d96dd17d524a73788e0035604ae430ea",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f369.svg"
+  },
+  {
+    "file": "1f9c1.png",
+    "sha256": "ba9292c59b1029e0c043c403e1f17c873e9a0f9cbef65d228eb1d7a61847a1d4",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f9c1.svg"
+  },
+  {
+    "file": "1f370.png",
+    "sha256": "4cbb3d3806edcb9834f2eb3fd15c96c00d9742dbc4df66068a7377b5fd0dfdd9",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f370.svg"
+  },
+  {
+    "file": "1f382.png",
+    "sha256": "03fb968f2ffd34ec0e2f655d38a771342ed740822f62b3422ff862f27dae97c2",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f382.svg"
+  }
+]
