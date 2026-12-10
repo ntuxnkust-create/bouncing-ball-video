@@ -10,7 +10,7 @@ import numpy as np
 from bouncing_ball.audio import synthesize
 
 RECORDINGS = ('chick.wav', 'duck.wav', 'cat.wav', 'dog.wav', 'sheep.wav', 'cow.wav', 'lion.wav')
-CALL_GAINS = (1.30, .92, .96, .95, 1.0, 1.08, 1.0)
+CALL_GAINS = (1.30, .92, .96, .95, 1.0, 1.08, 1.28)
 CALL_MARGIN = .10
 LOW_LEVEL_COOLDOWN = 1.65
 
@@ -84,7 +84,7 @@ def animal_writer(cfg):
             samples = np.arange(length)
             ramp = max(1, round(.022*cfg.audio_rate))
             envelope = np.minimum(1, np.minimum(samples, length-1-samples)/ramp)
-            duck = .78 if event.kind == 'final' else .53
+            duck = .93 if event.kind == 'final' else .53
             mix[start:end] *= 1-duck*envelope[:, None]
             pan = (np.clip(event.x/540-1, -1, 1))*.24
             stereo = np.sqrt((.5-pan/2, .5+pan/2))
