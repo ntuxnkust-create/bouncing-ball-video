@@ -13,7 +13,8 @@ class SpaceRenderer:
         self.cfg = cfg
         self.ocean = cfg.visual_style == 'ocean'
         self.dessert = cfg.visual_style == 'dessert'
-        self.vivid = cfg.visual_style in {'fruit', 'dessert'}
+        self.animals = cfg.visual_style == 'animal'
+        self.vivid = cfg.visual_style in {'fruit', 'dessert', 'animal'}
         self.background = load_background(cfg.background).convert('RGBA')
         self.textures = []
         for emoji in cfg.brands:
@@ -54,7 +55,7 @@ class SpaceRenderer:
         if not self.vivid:
             self.font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 36)
             self.small = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 20)
-        if self.ocean or self.dessert:
+        if self.ocean or self.dessert or self.animals:
             self.glass_mask = Image.new('L', self.background.size)
             points = GlassGeometry(cfg.geometry).points
             ImageDraw.Draw(self.glass_mask).polygon([tuple(point) for point in points], fill=255)
@@ -200,23 +201,27 @@ class SpaceRenderer:
         draw = ImageDraw.Draw(effects)
         for event in reversed(sim.events):
             age = sim.time-event.time
-            if age > (2.5 if self.vivid else 1.8):
+            if age > (4.0 if self.animals else (2.5 if self.vivid else 1.8)):
                 break
             if event.kind not in {'merge', 'final'}:
                 continue
             final = event.kind == 'final'
-            high_dessert = self.dessert and event.level >= len(self.cfg.brands)-2
-            duration = (2.5 if self.vivid else 1.65) if final else (.9 if high_dessert else .56)
+            high_upgrade = ((self.dessert or self.animals)
+                            and event.level >= len(self.cfg.brands)-2)
+            if final:
+                duration = 4.0 if self.animals else (2.5 if self.vivid else 1.65)
+            else:
+                duration = .9 if high_upgrade else .56
             if age < 0 or age >= duration:
                 continue
             fade = (1-age/duration)**1.5
             color = self.cfg.brands[event.level].color
             radius = self.cfg.brands[event.level].radius
-            ring_speed = (135 if self.vivid else 210) if final else 135
+            ring_speed = (80 if self.animals else (135 if self.vivid else 210)) if final else 135
             ring = radius+age*ring_speed
             draw.ellipse((event.x-ring, event.y-ring, event.x+ring, event.y+ring),
                          outline=(*color, round(145*fade)), width=2 if final else 1)
-            if (self.vivid and final) or high_dessert:
+            if (self.vivid and final) or high_upgrade:
                 inner = radius*.84+age*122
                 accent = (255, 231, 143) if final else (255, 205, 231)
                 draw.ellipse((event.x-inner, event.y-inner, event.x+inner, event.y+inner),
@@ -230,15 +235,15 @@ class SpaceRenderer:
                 y = event.y+math.sin(angle)*(radius*.45+velocity*age)+170*age*age
                 size = rng.uniform(2, 5)*fade
                 spark_color = color
-                if high_dessert:
+                if high_upgrade:
                     spark_color = (color, (255, 157, 219), (156, 242, 255))[index % 3]
                 fill = (*spark_color, round(230*fade))
-                if high_dessert and index % 4 == 0:
+                if high_upgrade and index % 4 == 0:
                     draw.polygon(((x, y-size*2), (x+size, y),
                                   (x, y+size*2), (x-size, y)), fill=fill)
                 else:
                     draw.ellipse((x-size, y-size, x+size, y+size), fill=fill)
-        if self.dessert:
+        if self.dessert or self.animals:
             effects.putalpha(ImageChops.multiply(effects.getchannel('A'), self.glass_mask))
         image.alpha_composite(effects)
         if not self.vivid and sim.first_final is not None and 0 <= sim.time-sim.first_final < 2.1:

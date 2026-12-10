@@ -6,14 +6,13 @@ from pathlib import Path
 import shutil
 import sys
 
-from bouncing_ball.audio import synthesize
 from .config import ROOT, THEMES
 from .geometry import GlassGeometry
 from .simulation import SpaceSimulation
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Emoji Merge — 30-second H.264/AAC production export')
+    parser = argparse.ArgumentParser(description='Emoji Merge H.264/AAC production export')
     parser.add_argument('--theme', choices=THEMES, default='space')
     parser.add_argument('--background', type=Path, help='Original supplied glass PNG (no replacement)')
     parser.add_argument('--import-background', type=Path, help='Copy original PNG into project assets, then render')
@@ -55,8 +54,9 @@ def main(argv=None):
         report = {'simulation': sim.report(), 'video_rendered': False,
                   'background_available': cfg.background.is_file()}
         if args.audio_only:
-            report['audio'] = synthesize(cfg, sim.events, cfg.output.with_suffix('.effects.wav'),
-                                        presentation_offset=1/cfg.fps, profile=cfg.sound_profile)
+            from .render import audio_writer
+            report['audio'] = audio_writer(cfg)(cfg, sim.events, cfg.output.with_suffix('.effects.wav'),
+                                                presentation_offset=1/cfg.fps)
         cfg.output.with_suffix('.simulation.json').write_text(json.dumps(report, indent=2)+'\n')
         cfg.output.with_suffix('.events.json').write_text(json.dumps([asdict(e) for e in sim.events], separators=(',', ':'))+'\n')
         print(json.dumps(report, indent=2))

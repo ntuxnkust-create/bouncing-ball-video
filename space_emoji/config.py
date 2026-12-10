@@ -145,5 +145,33 @@ class DessertConfig(FruitConfig):
     )
 
 
+@dataclass(frozen=True)
+class AnimalConfig(FruitConfig):
+    duration: float = 40.0
+    seed: int = 53
+    theme_name: str = 'Animal Emoji Merge'
+    visual_style: str = 'animal'
+    sound_profile: str = 'animal'
+    output: Path = ROOT / 'outputs/animal-emoji-merge-real-sounds.mp4'
+    logos_dir: Path = ROOT / 'assets/emoji/animal'
+    spawn_interval: float = .82
+    feed_unlock_rate: float = 5.65
+    max_feed_level: int = 4  # Cow and lion must both be earned.
+    brands: tuple[Brand, ...] = (
+        Brand('Chick', '🐥', (255, 211, 73), 54, '1f425.png'),
+        Brand('Duck', '🦆', (114, 231, 148), 62, '1f986.png'),
+        Brand('Cat', '🐱', (255, 165, 94), 71, '1f431.png'),
+        Brand('Dog', '🐶', (235, 178, 131), 83, '1f436.png'),
+        Brand('Sheep', '🐑', (227, 214, 255), 94, '1f411.png'),
+        Brand('Cow', '🐮', (255, 187, 222), 110, '1f42e.png'),
+        Brand('Lion', '🦁', (255, 213, 97), 132, '1f981.png'),
+    )
+    sound: SoundConfig = field(default_factory=lambda: SoundConfig(
+        assets_dir=ROOT / 'assets/animal-sounds', max_voices=6,
+        wall_gain=.13, ball_gain=.20, merge_gain=.58, final_gain=.75,
+        global_cooldown=.065, collision_duck_gain=.16, ceiling=.83,
+    ))
+
+
 THEMES = {'space': SpaceConfig, 'ocean': OceanConfig, 'fruit': FruitConfig,
-          'dessert': DessertConfig}
+          'dessert': DessertConfig, 'animal': AnimalConfig}

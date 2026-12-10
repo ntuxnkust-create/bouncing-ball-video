@@ -28,6 +28,18 @@ bash scripts/setup.sh
 
 正式版輸出到 `outputs/dessert-emoji-merge.mp4`，為 30 秒、1080 × 1920、30 FPS、H.264／AAC。[Twemoji 素材與授權](assets/emoji/README.md#dessert-emoji-merge)
 
+## Animal Emoji Merge
+
+🐥 → 🦆 → 🐱 → 🐶 → 🐑 → 🐮 → 🦁。七種實錄叫聲依合併事件播放，普通碰撞使用原有音效。影片為 40 秒、1080 × 1920、30 FPS、H.264／AAC。[下載正式影片](downloads/animal-emoji/animal-emoji-merge-real-sounds.mp4) · [錄音來源與授權](AUDIO_LICENSES.md)
+
+```bash
+bash scripts/setup.sh
+.venv/bin/python -m space_emoji --theme animal --audio-only
+.venv/bin/python -m space_emoji --theme animal
+```
+
+正式版輸出到 `outputs/animal-emoji-merge-real-sounds.mp4`。報告中的 `animal_calls` 記錄實際播放的錄音、取樣位置及對應碰撞事件。
+
 ## Rainbow Marble Sorting
 
 60 顆玻璃彈珠從同一個入口落下，在重力與橫向磁力作用下沿六條弧形管道分流。每顆彈珠完全通過對色杯口時，對應計數器加一並觸發該杯音高的 Plink。正式版為 30 秒直式影片。[下載 MP4](downloads/rainbow-marble/rainbow-marble-sorting.mp4)

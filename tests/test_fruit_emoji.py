@@ -5,7 +5,8 @@ import unittest
 
 from PIL import Image, ImageChops
 
-from space_emoji.config import DessertConfig, FruitConfig
+from space_emoji.animal_audio import RECORDINGS, load_recordings, schedule_calls
+from space_emoji.config import AnimalConfig, DessertConfig, FruitConfig
 from space_emoji.geometry import load_background
 from space_emoji.graphics import SpaceRenderer
 from space_emoji.simulation import SpaceSimulation
@@ -31,6 +32,41 @@ class AuditedMergeSimulation(SpaceSimulation):
 
 
 class FruitTests(unittest.TestCase):
+    def test_animal_recordings_follow_real_collisions_and_preserve_lion_roar(self):
+        cfg = AnimalConfig()
+        sim = AuditedMergeSimulation(cfg)
+        for _ in range(cfg.frames):
+            sim.step_frame()
+            for ball in sim.balls.values():
+                if ball.body.position.y >= 0:
+                    self.assertGreaterEqual(sim.geometry.clearance(ball.body.position),
+                                            ball.shape.radius-1.1)
+        upgrades = [event for event in sim.events if event.kind in {'merge', 'final'}]
+        self.assertLess(upgrades[0].time, 3)
+        self.assertLessEqual(max(sim.feed_levels), 4)
+        consumed = [ident for event in upgrades for ident in event.pair]
+        self.assertEqual(len(consumed), len(set(consumed)))
+        for event in upgrades:
+            self.assertEqual(sim.contacts[event.pair], (event.level-1,)*2)
+        lion = next(event for event in upgrades if event.kind == 'final')
+        self.assertEqual(sim.contacts[lion.pair], (5, 5))
+        self.assertTrue(30 <= lion.time <= 36)
+
+        clips = load_recordings(cfg)
+        offset = 1/cfg.fps
+        calls, skipped = schedule_calls(cfg, sim.events, clips, offset)
+        self.assertEqual({e.level for _, _, e in calls}, set(range(len(RECORDINGS))))
+        self.assertEqual(calls[0][2].kind, 'intro')
+        self.assertIn(lion, [e for _, _, e in calls])
+        self.assertTrue(skipped)
+        for (_, end, _), (next_start, _, _) in zip(calls, calls[1:]):
+            self.assertLessEqual(end, next_start)
+        for start, end, event in calls:
+            self.assertIn(event.kind, {'intro', 'merge', 'final'})
+            self.assertEqual(start, round((event.time-offset)*cfg.audio_rate))
+            self.assertEqual(end-start, len(clips[event.level]))
+            self.assertLessEqual(end, cfg.frames*cfg.audio_rate//cfg.fps)
+
     def test_production_watermelon_results_from_pineapple_contact(self):
         self._check_production_merge(FruitConfig(), earliest_final=24)
 
@@ -69,8 +105,8 @@ class FruitTests(unittest.TestCase):
         self.assertEqual(sum(b.level == 5 for b in sim.balls.values()), 1)
         return upgrades
 
-    def test_fruit_and_dessert_sprites_and_text_free_background(self):
-        for cfg in (FruitConfig(), DessertConfig()):
+    def test_vivid_emoji_sprites_and_text_free_background(self):
+        for cfg in (FruitConfig(), DessertConfig(), AnimalConfig()):
             with self.subTest(theme=cfg.theme_name):
                 self._check_sprites_and_background(cfg)
 

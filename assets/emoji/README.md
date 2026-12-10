@@ -38,3 +38,7 @@ The `fruit/` directory contains transparent 256 × 256 PNGs rasterized from the 
 ## Dessert Emoji Merge
 
 The six transparent 256 × 256 PNGs in `dessert/` use the same Twemoji 14.0.2 artwork and CC BY 4.0 terms. The renderer increases saturation and brightness. [Pinned source URLs and delivered PNG hashes](dessert/manifest.json)
+
+## Animal Emoji Merge
+
+The seven transparent 256 × 256 PNGs in `animal/` use Twemoji 14.0.2 artwork under CC BY 4.0. The renderer increases saturation and brightness. [Pinned source URLs and delivered PNG hashes](animal/manifest.json)
