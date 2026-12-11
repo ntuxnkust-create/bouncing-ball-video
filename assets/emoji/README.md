@@ -42,3 +42,7 @@ The six transparent 256 × 256 PNGs in `dessert/` use the same Twemoji 14.0.2 ar
 ## Animal Emoji Merge
 
 The seven transparent 256 × 256 PNGs in `animal/` use Twemoji 14.0.2 artwork under CC BY 4.0. The renderer increases saturation and brightness. [Pinned source URLs and delivered PNG hashes](animal/manifest.json)
+
+## Vehicle Emoji Merge
+
+The seven transparent 256 × 256 PNGs in `vehicle/` use Twemoji 14.0.2 artwork under CC BY 4.0. The renderer increases saturation and brightness. [Pinned source URLs and delivered PNG hashes](vehicle/manifest.json)

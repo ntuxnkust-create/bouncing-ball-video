@@ -128,7 +128,7 @@ class SpaceSimulation(Simulation):
             return
         ball = self.add_ball(level, pos, (self.rng.uniform(-48, 48), 125), self.rng.uniform(-.25, .25))
         ball.body.angular_velocity = self.rng.uniform(-1.6, 1.6)
-        if self.spawned == 0 and level == 0 and self.cfg.sound_profile == 'animal':
+        if self.spawned == 0 and level == 0 and self.cfg.sound_profile in {'animal', 'vehicle'}:
             self.events.append(Event(self.time, 'intro', pos.x, pos.y, level, pair=(ball.id,)))
         self.spawned += 1
 

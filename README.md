@@ -40,6 +40,18 @@ bash scripts/setup.sh
 
 正式版輸出到 `outputs/animal-emoji-merge-real-sounds.mp4`。報告中的 `animal_calls` 記錄實際播放的錄音、取樣位置及對應碰撞事件。
 
+## Vehicle Emoji Merge
+
+🚲 → 🛵 → 🚗 → 🏎️ → 🚁 → ✈️ → 🚀。影片從單車鈴聲開場，34 次合併各自觸發對應錄音。正式種子 57 讓兩架飛機在 36.72 秒碰撞合成火箭。[下載正式影片](downloads/vehicle-emoji/vehicle-emoji-merge-real-sounds.mp4) · [錄音來源與授權](AUDIO_LICENSES.md#vehicle-emoji-merge-audio-credits)
+
+```bash
+bash scripts/setup.sh
+.venv/bin/python -m space_emoji --theme vehicle --audio-only
+.venv/bin/python -m space_emoji --theme vehicle
+```
+
+正式版輸出到 `outputs/vehicle-emoji-merge-real-sounds.mp4`，為 40 秒、1080 × 1920、30 FPS、H.264／AAC。報告中的 `vehicle_calls` 記錄音效檔與合併事件的實際取樣位置。
+
 ## Rainbow Marble Sorting
 
 60 顆玻璃彈珠從同一個入口落下，在重力與橫向磁力作用下沿六條弧形管道分流。每顆彈珠完全通過對色杯口時，對應計數器加一並觸發該杯音高的 Plink。正式版為 30 秒直式影片。[下載 MP4](downloads/rainbow-marble/rainbow-marble-sorting.mp4)

@@ -173,5 +173,31 @@ class AnimalConfig(FruitConfig):
     ))
 
 
+@dataclass(frozen=True)
+class VehicleConfig(AnimalConfig):
+    seed: int = 57
+    theme_name: str = 'Vehicle Emoji Merge'
+    visual_style: str = 'vehicle'
+    sound_profile: str = 'vehicle'
+    output: Path = ROOT / 'outputs/vehicle-emoji-merge-real-sounds.mp4'
+    logos_dir: Path = ROOT / 'assets/emoji/vehicle'
+    spawn_interval: float = .83
+    feed_unlock_rate: float = 5.2
+    brands: tuple[Brand, ...] = (
+        Brand('Bicycle', '🚲', (254, 117, 103), 54, '1f6b2.png'),
+        Brand('Scooter', '🛵', (255, 167, 94), 62, '1f6f5.png'),
+        Brand('Car', '🚗', (255, 104, 123), 71, '1f697.png'),
+        Brand('Race Car', '🏎️', (255, 120, 67), 83, '1f3ce.png'),
+        Brand('Helicopter', '🚁', (140, 226, 252), 94, '1f681.png'),
+        Brand('Airplane', '✈️', (207, 239, 255), 110, '2708.png'),
+        Brand('Rocket', '🚀', (255, 197, 79), 132, '1f680.png'),
+    )
+    sound: SoundConfig = field(default_factory=lambda: SoundConfig(
+        assets_dir=ROOT / 'assets/vehicle-sounds', max_voices=6,
+        wall_gain=.13, ball_gain=.20, merge_gain=.58, final_gain=.75,
+        global_cooldown=.065, collision_duck_gain=.16, ceiling=.83,
+    ))
+
+
 THEMES = {'space': SpaceConfig, 'ocean': OceanConfig, 'fruit': FruitConfig,
-          'dessert': DessertConfig, 'animal': AnimalConfig}
+          'dessert': DessertConfig, 'animal': AnimalConfig, 'vehicle': VehicleConfig}

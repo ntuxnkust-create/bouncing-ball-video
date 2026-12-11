@@ -1,0 +1,38 @@
+[
+  {
+    "file": "1f6b2.png",
+    "sha256": "868e8cb41417a349bb9abbbf794e6655643b7856f973816c3a496919aa40026a",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f6b2.svg"
+  },
+  {
+    "file": "1f6f5.png",
+    "sha256": "5a513f6f1fdc2ac91ad42a2ec0261f063f5d95b7431240819c5282fea624babf",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f6f5.svg"
+  },
+  {
+    "file": "1f697.png",
+    "sha256": "1588d5039a41bb1cb67dff0380c18067102938d729575eb09783c724ed1620bf",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f697.svg"
+  },
+  {
+    "file": "1f3ce.png",
+    "sha256": "d48a3e7a8a5ba898738715de336cd3cb515f6c5bad9fbb080082d8fbc1eadf74",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f3ce.svg",
+    "changes": "Race number and number plate removed for a text-free film."
+  },
+  {
+    "file": "1f681.png",
+    "sha256": "e3df89f394c9196f91caa3a1e183c3dcbde45378de0c77ab0fe54ee231da5c99",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f681.svg"
+  },
+  {
+    "file": "2708.png",
+    "sha256": "9d4f60ad3f0837c609eb247b80eab3567fbe9f984409d738135dd50c23b9fbe1",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/2708.svg"
+  },
+  {
+    "file": "1f680.png",
+    "sha256": "3957e268985ab3b6388cde5344c5bcb9e439474c07302527837d6a782d4c6988",
+    "source": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/svg/1f680.svg"
+  }
+]

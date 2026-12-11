@@ -14,7 +14,8 @@ class SpaceRenderer:
         self.ocean = cfg.visual_style == 'ocean'
         self.dessert = cfg.visual_style == 'dessert'
         self.animals = cfg.visual_style == 'animal'
-        self.vivid = cfg.visual_style in {'fruit', 'dessert', 'animal'}
+        self.vehicles = cfg.visual_style == 'vehicle'
+        self.vivid = cfg.visual_style in {'fruit', 'dessert', 'animal', 'vehicle'}
         self.background = load_background(cfg.background).convert('RGBA')
         self.textures = []
         for emoji in cfg.brands:
@@ -55,7 +56,7 @@ class SpaceRenderer:
         if not self.vivid:
             self.font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 36)
             self.small = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 20)
-        if self.ocean or self.dessert or self.animals:
+        if self.ocean or self.dessert or self.animals or self.vehicles:
             self.glass_mask = Image.new('L', self.background.size)
             points = GlassGeometry(cfg.geometry).points
             ImageDraw.Draw(self.glass_mask).polygon([tuple(point) for point in points], fill=255)
@@ -199,17 +200,20 @@ class SpaceRenderer:
     def _space_effects(self, image, sim):
         effects = Image.new('RGBA', image.size)
         draw = ImageDraw.Draw(effects)
+        if self.vehicles:
+            self._rocket_exhaust(draw, sim)
+        long_final = self.animals or self.vehicles
         for event in reversed(sim.events):
             age = sim.time-event.time
-            if age > (4.0 if self.animals else (2.5 if self.vivid else 1.8)):
+            if age > (4.0 if long_final else (2.5 if self.vivid else 1.8)):
                 break
             if event.kind not in {'merge', 'final'}:
                 continue
             final = event.kind == 'final'
-            high_upgrade = ((self.dessert or self.animals)
+            high_upgrade = ((self.dessert or long_final)
                             and event.level >= len(self.cfg.brands)-2)
             if final:
-                duration = 4.0 if self.animals else (2.5 if self.vivid else 1.65)
+                duration = 4.0 if long_final else (2.5 if self.vivid else 1.65)
             else:
                 duration = .9 if high_upgrade else .56
             if age < 0 or age >= duration:
@@ -217,7 +221,7 @@ class SpaceRenderer:
             fade = (1-age/duration)**1.5
             color = self.cfg.brands[event.level].color
             radius = self.cfg.brands[event.level].radius
-            ring_speed = (80 if self.animals else (135 if self.vivid else 210)) if final else 135
+            ring_speed = (80 if long_final else (135 if self.vivid else 210)) if final else 135
             ring = radius+age*ring_speed
             draw.ellipse((event.x-ring, event.y-ring, event.x+ring, event.y+ring),
                          outline=(*color, round(145*fade)), width=2 if final else 1)
@@ -235,7 +239,9 @@ class SpaceRenderer:
                 y = event.y+math.sin(angle)*(radius*.45+velocity*age)+170*age*age
                 size = rng.uniform(2, 5)*fade
                 spark_color = color
-                if high_upgrade:
+                if self.vehicles and event.level in (3, 6):
+                    spark_color = ((255, 87, 59), (255, 151, 64), (255, 222, 100))[index % 3]
+                elif high_upgrade:
                     spark_color = (color, (255, 157, 219), (156, 242, 255))[index % 3]
                 fill = (*spark_color, round(230*fade))
                 if high_upgrade and index % 4 == 0:
@@ -243,10 +249,51 @@ class SpaceRenderer:
                                   (x, y+size*2), (x-size, y)), fill=fill)
                 else:
                     draw.ellipse((x-size, y-size, x+size, y+size), fill=fill)
-        if self.dessert or self.animals:
+            if self.vehicles:
+                self._vehicle_wake(draw, event, radius, age, fade)
+        if self.dessert or long_final:
             effects.putalpha(ImageChops.multiply(effects.getchannel('A'), self.glass_mask))
         image.alpha_composite(effects)
         if not self.vivid and sim.first_final is not None and 0 <= sim.time-sim.first_final < 2.1:
             draw = ImageDraw.Draw(image)
             draw.text((540, 1605), 'FINAL FORM UNLOCKED', font=self.font,
                       fill=(255, 224, 155), anchor='mm', stroke_width=2, stroke_fill=(8, 15, 24))
+
+    @staticmethod
+    def _vehicle_wake(draw, event, radius, age, fade):
+        x, y = event.x, event.y
+        if event.level == 1:
+            for offset in (-24, 0, 24):
+                start = x-radius-18-130*age
+                draw.line((start-22, y+offset, start, y+offset-3),
+                          fill=(255, 213, 162, round(156*fade)), width=2)
+        elif event.level == 4:
+            span = radius+35+95*age
+            bounds = (x-span, y-span*.47, x+span, y+span*.47)
+            turn = 480*age
+            for angle in (0, 120, 240):
+                draw.arc(bounds, angle+turn, angle+turn+62,
+                         fill=(157, 226, 255, round(172*fade)), width=3)
+        elif event.level == 5:
+            for offset in (-34, 34):
+                start = x-radius-120*age
+                draw.arc((start-130,y+offset-16,start,y+offset+16), 167, 345,
+                         fill=(235, 248, 255, round(190*fade)), width=3)
+
+    def _rocket_exhaust(self, draw, sim):
+        # The flame follows the real rocket's pose. It has no collider.
+        for ball in sim.balls.values():
+            age = sim.time-ball.born
+            if ball.level != len(self.cfg.brands)-1 or not 0 <= age < 2.8:
+                continue
+            a = ball.body.angle+3*math.pi/4
+            dx, dy = math.cos(a), math.sin(a)
+            x = ball.body.position.x+dx*ball.shape.radius*.69
+            y = ball.body.position.y+dy*ball.shape.radius*.69
+            length = (70+13*math.sin(age*34))*(1-age/3.2)
+            alpha = round(220*(1-age/2.8)**.8)
+            for width, scale, color in ((23,1,(255,104,31)), (12,.74,(255,214,105)),
+                                        (5,.51,(255,248,193))):
+                tip = (x+dx*length*scale, y+dy*length*scale)
+                draw.polygon(((x-dy*width,y+dx*width), tip, (x+dy*width,y-dx*width)),
+                             fill=(*color,alpha))
